@@ -2,8 +2,6 @@
 
 获取QQSign通过Unidbg
 
-(好久没尝试登录了, 不知道还能不能用)
-
 GitHub 与 Gitee 内容同步, 下面用的是 Gitee 地址
 
 有需求换 GitHub 也行
@@ -43,7 +41,7 @@ Miao-Yunzai是在Yunzai目录的data/icqq/QQ号/device.json
 bash bin/unidbg-fetch-qsign --host=0.0.0.0 --port=8081 --count=1 --library=txlib/8.9.63 --android_id=某某id
 ```
 
-(CMD就不要用bash了)
+(CMD就不要用bash了, 路径改用反斜杠)
 
 - 修改文件
 
@@ -67,9 +65,9 @@ sign_api_addr: http://127.0.0.1:8081/sign
 
 </details>
 
-## 1.1.9 / 1.2.1 版使用流程
+## 1.1.9 / 1.2.1 / 1.4.0 版使用流程
 
-(两者流程差不多, 但貌似 1.2.1 不兼容 arm 的系统)
+(三者流程差不多, 但貌似 1.2.1 不兼容 arm 的系统)
 
 - 获取qsign(克隆)
 
@@ -79,13 +77,13 @@ git clone --depth=1 -b 1.1.9 https://gitee.com/KudouShinnyan/qsign.git
 
 或直接下载zip然后解压: [Gitee](https://gitee.com/KudouShinnyan/qsign/repository/archive/1.1.9.zip) 或 [GitHub](https://github.com/KudouShinnyan/qsign/archive/refs/heads/1.1.9.zip)
 
-(想用1.2.1的话把上面的 1.1.9 换成 1.2.1 就行)
+(想用1.2.1或1.4.0的话, 把上面的 1.1.9 换成想用的版本就行)
 
 用终端或CMD进去qsign目录
 
 - 换掉自带的txlib
 
-原作者打包时自带的txlib有点旧, 删掉txlib目录, 克隆本仓库的txlib分支:
+原作者打包时自带的txlib有点旧, 删掉txlib目录(1.4.0没内置txlib, 不用删), 克隆本仓库的txlib分支:
 
 ```bash
 git clone --depth=1 -b txlib https://gitee.com/KudouShinnyan/qsign.git ./txlib
@@ -97,9 +95,17 @@ git clone --depth=1 -b txlib https://gitee.com/KudouShinnyan/qsign.git ./txlib
 bash bin/unidbg-fetch-qsign --basePath=txlib/某某QQ版本
 ```
 
-(CMD就不要用bash了)
+(CMD就不要用bash了, 路径改用反斜杠)
 
- "某某QQ版本" 换成txlib目录里有的版本号, 挑个想用的就行
+"某某QQ版本"换成txlib目录里有的版本号
+
+已知1.1.9 / 1.2.1能用的最高版本是 8.9.88, 不过可能已经被限制旧版登录
+
+8.9.90 有人提醒过除非万不得已别用, 说算法可能变了
+
+再往上的没实测过
+
+[1.4.0](https://gitee.com/KudouShinnyan/qsign/tree/source-1.4.0/)在一定程度上兼容了更高的版本
 
 - Linux创建防闪退脚本(可选)
 
