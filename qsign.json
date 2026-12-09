@@ -16,6 +16,8 @@
   "strictMethod": false,
   "normalize9x": true,
   "trace_reads": false,
+  "persist_sessions": true,
+  "session_store": "sessions.json",
   "uid": 10281,
   "uid9x": 10001,
   "properties": {
