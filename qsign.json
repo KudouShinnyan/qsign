@@ -12,7 +12,6 @@
   "ime": "com.netease.nemu_vinput.nemu/com.android.inputmethodcommon.SoftKeyboard",
   "ime9x": "com.android.inputmethod.latin/.LatinIME",
   "virtualRoot": "",
-  "strictProp": false,
   "strictMethod": false,
   "normalize9x": true,
   "trace_reads": false,
@@ -71,9 +70,9 @@
   },
   "systemProperties": {
     "user.locale": "zh-CN",
-    "http.agent": "Dalvik/2.1.0 (Linux; U; Android 10; 23116PN5BC Build/QKQ1.190825.002)",
+    "http.agent": "Dalvik/2.1.0 (Linux; U; Android 14; 23116PN5BC Build/UKQ1.230804.001)",
     "java.vm.version": "2.1.0",
-    "os.version": "4.19.157-perf",
+    "os.version": "6.1.25-android14-11",
     "persist.sys.timezone": "Asia/Shanghai",
     "java.runtime.version": "0.9"
   },
