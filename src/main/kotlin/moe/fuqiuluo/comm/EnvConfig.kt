@@ -27,7 +27,6 @@ data class EnvConfig(
     var storage9x: String = "256018739200",
     var ime9x: String = "com.android.inputmethod.latin/.LatinIME",
     var virtualRoot: String = "",
-    var strictProp: Boolean = false,
     var strictMethod: Boolean = false,
     var normalize9x: Boolean = true,
     @kotlinx.serialization.SerialName("trace_reads")
@@ -40,7 +39,7 @@ data class EnvConfig(
     var uid9x: Int = 10001,
     var properties: Map<String, String> = DEFAULT_PROPERTIES,
     var systemProperties: Map<String, String> = DEFAULT_SYSTEM_PROPERTIES,
-    var properties9x: Map<String, String> = DEFAULT_PROPERTIES_9X,
+    var properties9x: Map<String, String> = DEFAULT_PROPERTIES_9X_BASE,
     var dtcResponses: Map<String, String> = DEFAULT_DTC_RESPONSES,
     var dtcResponses9x: Map<String, String> = DEFAULT_DTC_RESPONSES_9X,
     @kotlinx.serialization.SerialName("high_version_adapt")
@@ -53,7 +52,7 @@ data class EnvConfig(
         Diagnostics.read("prop", key)
         val high = is9x(version)
         val raw = if (high) {
-            listOf(properties9x, DEFAULT_PROPERTIES_9X, DEFAULT_PROPERTIES_9X_BASE, properties)
+            listOf(properties9x, DEFAULT_PROPERTIES_9X_BASE, properties)
                 .firstNotNullOfOrNull { it[key] } ?: fallback("prop", key, quiet)
         } else {
             properties[key] ?: fallback("prop", key, quiet)
@@ -63,7 +62,9 @@ data class EnvConfig(
 
     fun sysProp(key: String, version: String = ""): String {
         Diagnostics.read("sysprop", key)
-        val raw = systemProperties[key] ?: fallback("systemGetSafe", key)
+        val raw = systemProperties[key]
+            ?: DEFAULT_SYSTEM_PROPERTIES[key]
+            ?: fallback("systemGetSafe", key)
         return if (is9x(version)) normalize("sys:$key", raw) else raw
     }
 
@@ -111,15 +112,12 @@ data class EnvConfig(
         if (agent.contains("114514") || agent.contains("O11019") || agent.contains("Android 10") || agent.contains("QKQ1.190825.002")) out += "[已归一] http.agent -> ${normalize("sys:http.agent", agent)}"
         val osVer = systemProperties["os.version"] ?: ""
         if (osVer in setOf("3.18.79", "4.19.157-perf", "4.19.157-perf-g9611a0b8") || osVer.isBlank()) out += "[已归一] os.version -> ${normalize("sys:os.version", osVer)}"
-        if (ime9x.contains("nemu", true) || ime9x.contains("mumu", true)) out += "[已归一] 9.x 输入法含模拟器特征"
         out += "[画像] 23116PN5BC / shennong / SM8650 / Android 14"
         return out
     }
 
     private fun fallback(where: String, key: String, quiet: Boolean = false): String {
-        val msg = "未配置的环境键 [$where] $key，返回空值。可在 qsign.json 的 properties / properties9x / systemProperties 中补齐。"
-        if (strictProp) error(msg)
-        if (!quiet) envLogger.warn(msg)
+        if (!quiet) envLogger.warn("未配置的环境键 [$where] $key，返回空值。可在 qsign.json 中补齐。")
         return ""
     }
 
@@ -204,22 +202,6 @@ data class EnvConfig(
             "ro.recovery_id" to "",
         )
 
-        val DEFAULT_PROPERTIES_9X: Map<String, String> = mapOf(
-            "ro.build.version.sdk" to "34",
-            "ro.product.model" to "23116PN5BC",
-            "ro.product.manufacturer" to "Xiaomi",
-            "ro.product.brand" to "Xiaomi",
-            "ro.product.device" to "shennong",
-            "ro.product.board" to "pineapple",
-            "ro.board.platform" to "pineapple",
-            "ro.hardware" to "qcom",
-            "ro.soc.model" to "SM8650",
-            "ro.soc.id" to "506",
-            "gsm.version.baseband" to "MPSS.DE.5.0-CN-Nov 21 2023-12:56:06,MPSS.DE.5.0-CN-Nov 21 2023-12:56:06",
-            "ro.boot.verifiedbootstate" to "green",
-            "ro.recovery_id" to "",
-        )
-
         private const val DTC_BLUETOOTH_KEY =
             "com/tencent/mobileqq/dt/app/Dtc->getBluetoothInfo()Ljava/lang/String;"
 
@@ -253,9 +235,9 @@ data class EnvConfig(
 
         val DEFAULT_SYSTEM_PROPERTIES: Map<String, String> = mapOf(
             "user.locale" to "zh-CN",
-            "http.agent" to "Dalvik/2.1.0 (Linux; U; Android 10; 23116PN5BC Build/QKQ1.190825.002)",
+            "http.agent" to "Dalvik/2.1.0 (Linux; U; Android 14; 23116PN5BC Build/UKQ1.230804.001)",
             "java.vm.version" to "2.1.0",
-            "os.version" to "4.19.157-perf",
+            "os.version" to "6.1.25-android14-11",
             "persist.sys.timezone" to "Asia/Shanghai",
             "java.runtime.version" to "0.9",
             "java.boot.class.path" to "/system/framework/core-oj.jar:/system/framework/core-libart.jar:/system/framework/conscrypt.jar:/system/frameworkhttp.jar:/system/framework/bouncycastle.jar:/system/framework/apache-xml.jar:/system/framework/legacy-test.jar:/system/framework/ext.jar:/system/framework/framework.jar:/system/framework/telephony-common.jar:/system/frameworkoip-common.jar:/system/framework/ims-common.jar:/system/framework/org.apache.http.legacy.boot.jar:/system/framework/android.hidl.base-V1.0-java.jar:/system/framework/android.hidl.manager-V1.0-java.jar:/system/framework/mediatek-common.jar:/system/framework/mediatek-framework.jar:/system/framework/mediatek-telephony-common.jar:/system/framework/mediatek-telephony-base.jar:/system/framework/mediatek-ims-common.jar:/system/framework/mediatek-telecom-common.jar:/system/framework/mediatek-cta.jar",

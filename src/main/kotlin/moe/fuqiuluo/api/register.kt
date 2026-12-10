@@ -14,7 +14,7 @@ fun Routing.register() {
         val uin = fetchGet("uin")?.toLong() ?: return@get
         val androidId = fetchGet("android_id") ?: return@get
         val guid = (fetchGet("guid") ?: return@get).lowercase()
-        val qimei36 = (fetchGet("qimei36") ?: return@get).lowercase()
+        val qimei36 = (fetchGet("qimei36", def = "") ?: "").lowercase()
         val key = fetchGet("key") ?: return@get
         val qua = fetchGet("qua", CONFIG.protocol.qua) ?: return@get
         val version = fetchGet("version", CONFIG.protocol.version) ?: return@get

@@ -80,7 +80,7 @@ sign_api_addr: http://127.0.0.1:8081/sign?key=114514
 | `persist_sessions` | `true` | 9.x 保存 EnvData 与 `HAS_SUBMIT`, qsign 重启后免手动补 `/submit`; 设 `false` 关闭 |
 | `session_store` | `sessions.json` | 会话状态文件路径, 相对 `basePath`, 也可写绝对路径 |
 | `normalize9x` | `true` | 9.x 下修正自相矛盾的环境值, 设 `false` 可完全按配置文件原样对照 |
-| `strictProp` / `strictMethod` | `false` | 未知键 / 未知 JNI 方法改为抛错, 便于定位 |
+| `strictMethod` | `false` | 打开后未补环境的 `FEKit` / `ChannelProxy` / `Dtc` 方法不再返回空值, 改为抛原始报错, 便于定位 |
 | `virtualRoot` | 空 | 非空时优先读该目录下的真实文件, 未命中再走内存模拟 |
 | `high_version_adapt` | — | 高版本后端策略、CPU 画像、诊断开关 |
 
@@ -108,9 +108,10 @@ curl http://127.0.0.1:8081/diagnose
 
 以下为 1.4.0 开发期在本分支上跑过的验证, 供改动代码时对照; `master` 分支的 README 只讲怎么用, 不放这些。
 
-- 四档 `8.9.63` / `9.2.35` / `9.3.35` / `9.3.85`: `/` → `/diagnose` → `/register` / `/submit` / `request_token` / `/sign` / `/energy` / `/custom_energy` 全 `code:0`, 异常计数 0, 无 `ERROR Main - API`, 退出均为 `qsign 已停止`。
-- 实机(Windows 原生 Java 17 + `unicorn.dll`)完成登录、收消息、真实发消息与 40 分钟 token 刷新; Linux Java 11 离线编译 0 error。最终 jar 是在该画像版包基础上重构、重编译的, 新增代码为 OS 无关的会话文件 I/O, Linux 四档已重跑。
-- 9.x 重启不必再补 `/submit`, LEGACY 不落盘; `trace_reads` 开(`prop 45 / sysprop 5 / jni 50 / file 106`)/ 关(全 0)读数可复现; 故障注入下 `recreate` 成功、`WorkerBusyError` 文案稳定。
+- 四档 `8.9.63` / `9.2.35` / `9.3.35` / `9.3.85`: `/` → `/diagnose` → `/register` / `/submit` / `/request_token` / `/sign` / `/energy` / `/custom_energy` 全 `code:0`, 异常计数 0, 无 `ERROR Main - API`, 退出均为 `qsign 已停止`。
+- 实机(Windows 原生 Java 17 + `unicorn.dll`)完成登录、收消息、真实发消息与 40 分钟 token 刷新; Linux Java 11 离线编译 0 error。最终 jar 在该画像版包基础上经过多轮重构与重编译, 新增代码为 OS 无关的会话文件 I/O; 每次改动后 Linux 四档均重跑。
+- 9.x 重启不必再补 `/submit`, LEGACY 不落盘; `trace_reads` 开时 `/diagnose` 出现 `prop:` / `sysprop:` / `jni:` / `file:` 四类计数, 关时全 0(本轮 9.3.85 实测 `45 / 5 / 43 / 105`, 读数随 so 版本与调用路径略有浮动); 故障注入下 `recreate` 成功、`WorkerBusyError` 文案稳定。
+- 配置与内置默认里的 `http.agent` / `os.version` 已直接写真机值, `/diagnose` 不再逐次显示 `[已归一]`; `qimei36` 在 `/register`、自愈注册与签名三处统一小写, 大小写不同不会误判设备档案变更; 已移除无对应 JNI 实现的 `/get_byte` 路由。
 - 强制下线、限制发言、冻结、扫脸属账号与会话侧风控, 补环境不保证解决, 也不拿它反推画像好坏。
 
 ## 自己编译

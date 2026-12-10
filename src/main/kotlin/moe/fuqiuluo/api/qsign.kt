@@ -66,6 +66,7 @@ private suspend fun PipelineContext<Unit, ApplicationCall>.requestSign(
     androidId: String,
     guid: String
 ) {
+    val qimei = qimei36.lowercase()
     val session = initSession(uin.toLong()) ?: run {
         if (androidId.isEmpty() || guid.isEmpty()) {
             throw MissingKeyError
@@ -74,7 +75,7 @@ private suspend fun PipelineContext<Unit, ApplicationCall>.requestSign(
             uin.toLong(),
             androidId,
             guid.lowercase(),
-            qimei36,
+            qimei,
             qua,
             CONFIG.protocol.version,
             CONFIG.protocol.code
@@ -82,8 +83,8 @@ private suspend fun PipelineContext<Unit, ApplicationCall>.requestSign(
         findSession(uin.toLong())
     }
     val vm = session.vm
-    if (qimei36.isNotEmpty()) {
-        vm.global["qimei36"] = qimei36
+    if (qimei.isNotEmpty()) {
+        vm.global["qimei36"] = qimei
     }
 
     var o3did = ""

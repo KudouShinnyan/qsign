@@ -3,8 +3,6 @@ package moe.fuqiuluo.api
 import CONFIG
 import com.tencent.crypt.Crypt
 import com.tencent.mobileqq.qsec.qsecdandelionsdk.Dandelion
-import com.tencent.mobileqq.qsec.qsecurity.QSec
-import com.tencent.secprotocol.ByteData
 import io.ktor.server.application.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
@@ -31,22 +29,6 @@ fun Routing.energy() {
         respondEnergy(sign)
     }
 
-    get("/get_byte") {
-        val uin = fetchGet("uin")?.toLong() ?: return@get
-        val guid = fetchGet("guid", err = "lack of guid") ?: return@get
-
-        val session = ensureSession(uin, guid)
-        val data = fetchGet("data") ?: return@get
-        val mode = energyParams(data) ?: return@get
-        val salt = buildSalt(mode, uin, data)
-
-        val sign = session.withRuntime {
-            session.vm.global["est_data"] = QSec.getEst(session.vm)
-            ByteData.getByte(session.vm, uin.toString(), data, salt, guid)
-        }
-        respondEnergy(sign)
-    }
-
     get("/energy") {
         val uin = fetchGet("uin")?.toLong() ?: return@get
         val session = ensureSession(uin, fetchGet("guid", def = ""))
@@ -66,7 +48,8 @@ private suspend fun PipelineContext<Unit, ApplicationCall>.ensureSession(
 ): Session = initSession(uin) ?: run {
     val androidId = fetchGet("android_id", def = "")
     if (androidId.isNullOrEmpty() || guid.isNullOrEmpty()) throw MissingKeyError
-    SessionManager.register(EnvData(uin, androidId, guid.lowercase(), "", CONFIG.protocol.qua, CONFIG.protocol.version, CONFIG.protocol.code))
+    val qimei36 = (fetchGet("qimei36", def = "") ?: "").lowercase()
+    SessionManager.register(EnvData(uin, androidId, guid.lowercase(), qimei36, CONFIG.protocol.qua, CONFIG.protocol.version, CONFIG.protocol.code))
     findSession(uin)
 }
 
