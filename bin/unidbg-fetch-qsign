@@ -118,25 +118,44 @@ CLASSPATH=$APP_HOME/lib/unidbg-fetch-qsign-1.1.9.jar:$APP_HOME/lib/unidbg-androi
 
 
 # Determine the Java command to use to start the JVM.
+# Order: valid JAVA_HOME, java on PATH, then Termux package-manager JDK
+# locations ($PREFIX from apt/pkg, e.g. pkg install openjdk-17 puts java in
+# $PREFIX/bin and the JDK under $PREFIX/lib/jvm). A stale JAVA_HOME warns
+# and falls through to detection instead of aborting, which matters on
+# Termux where JAVA_HOME may point at a JDK version that was removed.
+JAVACMD=
 if [ -n "$JAVA_HOME" ] ; then
     if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
         # IBM's JDK on AIX uses strange locations for the executables
         JAVACMD=$JAVA_HOME/jre/sh/java
-    else
+    elif [ -x "$JAVA_HOME/bin/java" ] ; then
         JAVACMD=$JAVA_HOME/bin/java
+    else
+        warn "WARNING: JAVA_HOME is set to an invalid directory: $JAVA_HOME"
+        warn "Falling back to detecting java from PATH / Termux locations."
     fi
-    if [ ! -x "$JAVACMD" ] ; then
-        die "ERROR: JAVA_HOME is set to an invalid directory: $JAVA_HOME
-
-Please set the JAVA_HOME variable in your environment to match the
-location of your Java installation."
-    fi
-else
+fi
+if [ -z "$JAVACMD" ] && command -v java >/dev/null 2>&1 ; then
     JAVACMD=java
-    which java >/dev/null 2>&1 || die "ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
+fi
+if [ -z "$JAVACMD" ] ; then
+    for java_candidate in \
+        ${PREFIX:+"$PREFIX/bin/java"} \
+        ${PREFIX:+"$PREFIX"/lib/jvm/*/bin/java} \
+        /data/data/com.termux/files/usr/bin/java \
+        /data/data/com.termux/files/usr/lib/jvm/*/bin/java
+    do
+        if [ -x "$java_candidate" ] ; then
+            JAVACMD=$java_candidate
+            break
+        fi
+    done
+fi
+if [ -z "$JAVACMD" ] ; then
+    die "ERROR: No 'java' command could be found.
 
-Please set the JAVA_HOME variable in your environment to match the
-location of your Java installation."
+Please install a JDK/JRE or set JAVA_HOME to match the location of
+your Java installation. On Termux: pkg install openjdk-17"
 fi
 
 # Increase the maximum file descriptors if we can.
