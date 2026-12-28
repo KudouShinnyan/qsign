@@ -97,7 +97,7 @@ git clone --depth=1 -b txlib https://gitee.com/KudouShinnyan/qsign.git ./txlib
 bash bin/unidbg-fetch-qsign --basePath=txlib/某某QQ版本
 ```
 
-(CMD就不要用bash了, 路径改用反斜杠; Termux这三版脚本会探测包管理器装的jdk, 真机未实测, 1.1.0版没这个探测)
+(CMD就不要用bash了, 路径改用反斜杠; Termux脚本会探测包管理器装的jdk, 真机未实测)
 
 "某某QQ版本"换成txlib目录里有的版本号
 
