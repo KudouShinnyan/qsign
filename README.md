@@ -10,6 +10,8 @@ GitHub 与 Gitee 内容同步, 下面用的是 Gitee 地址
 
 - 下载并安装适用于自己系统的jdk或jre https://bell-sw.com/pages/downloads/
 
+- Termux: `pkg install openjdk-17` (或 apt 同理), 启动脚本会自动探测包管理器装的jdk; Termux里用 `bash bin/unidbg-fetch-qsign ...` 启动
+
 <details>
 <summary>1.1.0版使用流程</summary>
 
